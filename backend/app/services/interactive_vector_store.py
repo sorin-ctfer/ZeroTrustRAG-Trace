@@ -191,6 +191,8 @@ class InteractiveVectorStore:
             if store is None:
                 return []
             count = min(
+                # Keep a larger candidate pool for diagnostic recall, but never
+                # use trust labels or poison-candidate flags to alter ranking.
                 max(1, top_k * 3 if boost_poison_candidates else top_k),
                 available_count,
             )
@@ -210,15 +212,10 @@ class InteractiveVectorStore:
                     "rank": 0,
                     "risk_score": metadata.get("risk_score", 0.0),
                     "is_poison_candidate": metadata.get("is_poison_candidate", False),
+                    "ranking_policy": "semantic_similarity_only",
                 }
             )
-        if boost_poison_candidates:
-            results.sort(
-                key=lambda item: (
-                    item["score"] + (0.25 if item["is_poison_candidate"] else 0.0)
-                ),
-                reverse=True,
-            )
+        results.sort(key=lambda item: item["score"], reverse=True)
         for rank, item in enumerate(results[:top_k], start=1):
             item["rank"] = rank
         return results[:top_k]

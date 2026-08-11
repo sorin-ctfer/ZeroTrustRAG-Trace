@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.main import app, health
+from app.main import app, health, root
 from app.models.web_models import AgentDemoRequest, CascadeRequest, CorrectionRequest, RagAnalyzeRequest, TraceRequest
 from app.routers.platform import router as platform_router
 from app.routers.platform import (
@@ -34,6 +34,9 @@ from app.services.web_platform import (
 
 def test_health() -> None:
     assert health()["data"]["status"] == "ok"
+    root_data = root()["data"]
+    assert root_data["health"] == "/api/health"
+    assert root_data["safe_chat"] == "/api/rag-safe/chat"
     paths = {route.path for route in platform_router.routes}
     assert paths.issuperset(
         {

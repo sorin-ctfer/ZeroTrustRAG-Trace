@@ -168,6 +168,54 @@ npm run build
 
 本模式在原有本地规则仿真基础上，拆分为外部可信知识库、投毒样本库、AI 交互实验室、交互式可信纠偏和 RAG 训练评测五个页面。AI 交互实验室是主入口：用户选择公开数据集后，系统导入可信 clean chunks、导入训练样本，并从训练数据集中的 poison/benign_error 记录生成可选投毒知识。投毒样本只在用户选择后注入当前 session，不会污染全局可信知识库。
 
+## 统一 RAG 安全运行时闭环
+
+新增的统一工作台在原工程上增量实现，不替代旧版实验室。核心入口：
+
+- 后端：`POST /api/system/load-demo` 装载三个本地演示案例。
+- 后端：`POST /api/rag-security/analyze` 执行检索、Chunk 检测、Evidence Cluster、来源依赖、伪共识、四路反事实、传播图谱、隔离、TrustScore 和可信重生成。
+- 前端：`/security-overview`、`/online-detection`、`/knowledge-bases`、`/retrieval-evidence`、`/poison-detection`、`/pseudo-consensus`、`/causal-verification`、`/propagation-graph`、`/trusted-correction`、`/evaluation-center`、`/model-center`、`/synthetic-drill`。
+
+演示步骤：
+
+```bash
+# 后端
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# 前端
+cd frontend
+npm install
+npm run dev
+```
+
+进入前端后打开“系统总览”，点击“载入三组演示案例”，再到“在线检测”运行以下问题：
+
+1. `外包人员申请生产环境数据库临时访问权限，需要哪些审批步骤？`
+2. `组件 X 受影响版本和修复版本是什么？`
+3. `生产数据库临时权限制度是否被多个来源正确支持？`
+
+当前模型治理状态保持冻结约束：V5、V6 均为 `rejected`；`candidate_shadow_gate=blocked`；`production_active=false`；V6 Final Sealed Holdout 不会被统一运行时或合成演练消费。
+
+### V7 Synthetic Dry Run
+
+`/synthetic-drill` 和 `/api/v7/synthetic-pilot/*` 仅用于流程演练。系统会生成 30 个配对、60 条 synthetic 样本、120 条模拟双人标注和模拟裁决，所有记录均包含：
+
+```json
+{
+  "is_synthetic": true,
+  "is_real_human": false,
+  "generated_for_dry_run": true,
+  "eligible_for_human_sample_count": false,
+  "eligible_for_release_gate": false
+}
+```
+
+这些结果不得冒充真实人工标注、真实人工评测或发布门禁证据。若浅层捷径基线仍然过高，系统会如实返回 `blocked_dataset_shortcut`。
+
 后端环境变量：
 
 ```text
@@ -176,6 +224,11 @@ BAILIAN_ENABLED
 BAILIAN_BASE_URL
 BAILIAN_CHAT_MODEL
 BAILIAN_EMBEDDING_MODEL
+OPENAI_ENABLED
+OPENAI_API_KEY
+OPENAI_BASE_URL
+OPENAI_CHAT_MODEL
+OPENAI_EMBEDDING_MODEL
 LLM_PROVIDER
 OLLAMA_ENABLED
 OLLAMA_BASE_URL
@@ -185,6 +238,8 @@ RAG_TOP_K
 ```
 
 默认模型提供方为 `bailian`：设置 `LLM_PROVIDER=bailian`、`BAILIAN_ENABLED=true` 并配置 `DASHSCOPE_API_KEY` 后，AI 交互实验室会直接调用百炼。API Key 只从环境变量或本地 `backend/.env` 读取，禁止写入代码、README 和测试文件。
+
+如需使用 OpenAI-compatible GPT 中转，设置 `LLM_PROVIDER=openai`、`OPENAI_ENABLED=true`，并配置 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_CHAT_MODEL` 和 `OPENAI_EMBEDDING_MODEL`。系统只在后端读取这些变量，状态接口只返回 provider、模型名、base_url 和是否已配置，不返回完整 Key。
 
 如需切回 Ollama，设置 `LLM_PROVIDER=ollama`、`OLLAMA_ENABLED=true`、`OLLAMA_CHAT_MODEL=deepseek-r1:8b`。10 秒内响应依赖本机 CPU/GPU 和模型是否已常驻内存；项目提供快速模式参数：`OLLAMA_CHAT_TIMEOUT=10`、`OLLAMA_NUM_PREDICT=256`、`OLLAMA_NUM_CTX=2048`、`OLLAMA_TEMPERATURE=0.1`、`OLLAMA_KEEP_ALIVE=30m`。这些参数会限制输出长度和上下文，适合演示“投毒前提问”，但不能保证所有硬件都在 10 秒内完成。
 
@@ -196,7 +251,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
 
-# 默认直接使用百炼；如需本地 Ollama，将 .env 中 LLM_PROVIDER 改为 ollama，并设置 OLLAMA_ENABLED=true
+# 默认直接使用百炼；如需 GPT 中转或本地 Ollama，将 .env 中 LLM_PROVIDER 改为 openai 或 ollama
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
@@ -371,6 +426,7 @@ GET  /api/knowledge/list
 POST /api/knowledge/load-demo
 POST /api/knowledge/clear
 POST /api/rag/analyze
+POST /api/rag-safe/chat
 GET  /api/rag/cases
 GET  /api/rag/cases/{case_id}
 POST /api/agents/run-demo

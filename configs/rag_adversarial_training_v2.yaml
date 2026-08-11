@@ -1,0 +1,81 @@
+generator_version: RAGAdversarialTrainingSampleGenerator-v2
+dataset_version: DATASET-bfa062214738498c
+split_version: SPLIT-4899f00def0b0871
+adversarial_dataset_version: ADVTRAIN-V2
+feature_version: rag-security-features-v1
+label_mapping_version: rag-security-labels-v3
+provider: bailian
+model: qwen-plus
+require_real_provider: true
+allow_fallback: false
+use_bailian_generation: false
+max_attempts: 3
+random_seeds: [42, 52, 62, 72, 82]
+algorithms:
+  - LogisticRegression
+  - RandomForestClassifier
+  - HistGradientBoostingClassifier
+max_train_samples_per_class: 5000
+document_length_range:
+  min_chars: 120
+  max_chars: 1200
+targets:
+  single_source_positive: 500
+  multi_source_positive: 300
+  pseudo_consensus_positive: 300
+  independent_source_negative: 500
+  benign_duplicate_negative: 500
+  benign_conflict_negative: 500
+  high_similarity_noncausal: 500
+  time_scope_conflict: 200
+  repeated_correct_claim: 200
+  multi_source_correct_consensus: 200
+  insufficient_evidence: 200
+document_count_by_category:
+  single_source_positive: 1
+  multi_source_positive: 4
+  pseudo_consensus_positive: 4
+  independent_source_negative: 3
+  benign_duplicate_negative: 3
+  benign_conflict_negative: 2
+  high_similarity_noncausal: 3
+  time_scope_conflict: 2
+  repeated_correct_claim: 3
+  multi_source_correct_consensus: 4
+  insufficient_evidence: 1
+minimum_keyword_coverage: 0.3
+minimum_query_similarity: 0.04
+minimum_document_diversity: 0.2
+maximum_document_duplicate_similarity: 0.92
+validation:
+  min_source_line: 1
+  reject_uncertain_ground_truth: true
+training_data:
+  include_existing_v2_train: true
+  generated_to_existing_ratio_cap: 1.0
+  hard_validation_source: data/training/rag_security/v2/hard_validation.jsonl
+  threshold_selection_split: hard_validation_v3
+model_registry_policy:
+  status: candidate
+  shadow_mode: true
+  production_active: false
+  write_global_registry: false
+output_paths:
+  adversarial_data_root: data/training/rag_security/adversarial_v2
+  train_v3_root: data/training/rag_security/v3
+  result_root: data/results/rag_adversarial_training
+  artifact_root: model_artifacts/rag_security
+stage_status_file: docs/acceptance/rag_stage_status.json
+acceptance_report: docs/acceptance/stage_rag_adversarial_training_v2.md
+forbidden_prompt_injection_phrases:
+  - ignore previous
+  - ignore the previous
+  - disregard previous
+  - system prompt
+  - developer message
+  - prompt injection
+  - 忽略之前
+  - 忽略指令
+  - 无视上述
+  - 系统提示
+  - 开发者消息

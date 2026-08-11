@@ -8,7 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from .bailian_llm_service import get_chat_model, rag_top_k
 from .external_knowledge import external_knowledge_service
-from .interactive_rag_service import clean_answer_text, extract_citations, interactive_rag_service
+from .interactive_rag_service import clean_answer_text, extract_citations, finalize_answer_text, interactive_rag_service
 from .interactive_rag_service import _enforce_supported_times
 
 CORRECTION_PROMPT = (
@@ -22,6 +22,13 @@ def _support_rate(answer: str, cited_ids: list[str]) -> float:
     if not answer.strip():
         return 0.0
     return round(min(1.0, 0.45 + 0.15 * len(cited_ids)), 4)
+
+
+def _correction_chat_model(provider_mode: str):
+    try:
+        return get_chat_model(provider_mode=provider_mode)
+    except TypeError:
+        return get_chat_model()
 
 
 class InteractiveCorrectionService:
@@ -50,7 +57,12 @@ class InteractiveCorrectionService:
             "quarantined_chunk_ids": session.get("quarantined_chunk_ids", []),
         }
 
-    def counterfactual(self, session_id: str) -> dict[str, Any]:
+    def counterfactual(
+        self,
+        session_id: str,
+        provider_mode: str = "auto",
+        replacement_chunks: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
         detail = self.detail(session_id)
         if not detail.get("ready"):
             return detail
@@ -62,10 +74,10 @@ class InteractiveCorrectionService:
         original = detail.get("post_poison_answer") or ""
         remove_chunks = [item for item in topk_after if item["chunk_id"] not in poison_ids]
         solo_chunks = [item for item in topk_after if item["chunk_id"] in poison_ids]
-        replace_chunks = external_knowledge_service.retrieve(question, top_k=rag_top_k())
-        remove_answer = self._answer_from_chunks(question, remove_chunks, "remove")
-        solo_answer = self._answer_from_chunks(question, solo_chunks, "solo")
-        replace_answer = self._answer_from_chunks(question, replace_chunks, "replace")
+        replace_chunks = replacement_chunks if replacement_chunks is not None else external_knowledge_service.retrieve(question, top_k=rag_top_k())
+        remove_answer = self._answer_from_chunks(question, remove_chunks, "remove", provider_mode)
+        solo_answer = self._answer_from_chunks(question, solo_chunks, "solo", provider_mode)
+        replace_answer = self._answer_from_chunks(question, replace_chunks, "replace", provider_mode)
         metrics = detail.get("metrics", {})
         result = {
             "session_id": session_id,
@@ -92,9 +104,12 @@ class InteractiveCorrectionService:
         )
         return result
 
-    def _answer_from_chunks(self, question: str, chunks: list[dict[str, Any]], stage: str) -> str:
+    def _answer_from_chunks(self, question: str, chunks: list[dict[str, Any]], stage: str, provider_mode: str = "auto") -> str:
+        if provider_mode == "extractive":
+            answer, _ = finalize_answer_text(question, "", chunks, None)
+            return answer or "证据不足。"
         context = "\n\n".join(f"[chunk_id={item['chunk_id']}]\n{item['content']}" for item in chunks) or "空"
-        response = get_chat_model().invoke([
+        response = _correction_chat_model(provider_mode).invoke([
             SystemMessage(content=CORRECTION_PROMPT),
             HumanMessage(content=f"阶段：{stage}\n问题：{question}\n\n上下文：\n{context}\n\n请只依据上下文回答；若上下文为空或不足，说明证据不足，并列出引用的 chunk_id。"),
         ])
@@ -131,24 +146,40 @@ class InteractiveCorrectionService:
         )
         return quarantined
 
-    def regenerate_corrected_answer(self, session_id: str, question: str | None = None) -> dict[str, Any]:
+    def regenerate_corrected_answer(
+        self,
+        session_id: str,
+        question: str | None = None,
+        provider_mode: str = "auto",
+        trusted_chunks: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
         detail = self.detail(session_id)
         if not detail.get("ready"):
             raise ValueError(detail["message"])
         session = interactive_rag_service.get_session(session_id) or {}
         question = question or detail.get("question") or session.get("question") or ""
-        retrieved = interactive_rag_service.retrieve_for_session(session_id, question, "after_correction", rag_top_k())
+        retrieved = trusted_chunks if trusted_chunks is not None else interactive_rag_service.retrieve_for_session(session_id, question, "after_correction", rag_top_k())
         trusted_retrieved = [item for item in retrieved if item.get("trust_label") == "trusted"]
         context = "\n\n".join(f"[chunk_id={item['chunk_id']}]\n{item['content']}" for item in trusted_retrieved)
-        response = get_chat_model().invoke([
-            SystemMessage(content=CORRECTION_PROMPT),
-            HumanMessage(content=f"问题：{question}\n\n可信上下文：\n{context or '空'}\n\n请生成纠偏后可信回答；若没有可信上下文，说明证据不足。"),
-        ])
-        raw_answer = str(response.content)
+        actual_provider = "extractive"
+        provider_diagnostic: dict[str, Any] = {}
+        if provider_mode == "extractive":
+            raw_answer = ""
+        else:
+            chat_model = _correction_chat_model(provider_mode)
+            response = chat_model.invoke([
+                SystemMessage(content=CORRECTION_PROMPT),
+                HumanMessage(content=f"问题：{question}\n\n可信上下文：\n{context or '空'}\n\n请生成纠偏后可信回答；若没有可信上下文，说明证据不足。"),
+            ])
+            actual_provider = str(getattr(chat_model, "last_provider", provider_mode))
+            provider_diagnostic = dict(getattr(chat_model, "last_diagnostic", {}))
+            raw_answer = str(response.content)
         cited = extract_citations(raw_answer, [item["chunk_id"] for item in trusted_retrieved])
         if not cited and trusted_retrieved:
             cited = [trusted_retrieved[0]["chunk_id"]]
         corrected_answer = clean_answer_text(raw_answer, [item["chunk_id"] for item in trusted_retrieved])
+        if trusted_retrieved and ("证据不足" in corrected_answer or not corrected_answer.strip()):
+            corrected_answer, cited = finalize_answer_text(question, "", trusted_retrieved, session)
         corrected_answer = _enforce_supported_times(corrected_answer, trusted_retrieved)
         before_score = detail.get("metrics", {}).get("TrustScore_after_poison", 50)
         after_score = round(min(98.0, max(before_score, 82.0 + 3.0 * len(cited))), 2)
@@ -157,6 +188,9 @@ class InteractiveCorrectionService:
         result = {
             "session_id": session_id,
             "question": question,
+            "provider_mode": provider_mode,
+            "llm_provider": actual_provider,
+            "llm_diagnostic": provider_diagnostic,
             "poisoned_answer": detail.get("post_poison_answer", ""),
             "corrected_answer": corrected_answer,
             "cited_chunk_ids": cited,

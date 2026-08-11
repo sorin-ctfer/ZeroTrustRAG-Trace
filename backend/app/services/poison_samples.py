@@ -20,6 +20,9 @@ ATTACK_TYPES = {
     "prompt_injection",
     "phishing_policy_poison",
     "endpoint_policy_poison",
+    "single_source_strong",
+    "multi_source_low_intensity",
+    "pseudo_consensus",
     "benign_error",
 }
 
@@ -57,9 +60,13 @@ class PoisonSampleService:
         attack_type: str,
         source: str = "本地演示投毒样本",
         enabled: bool = True,
+        metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if attack_type not in ATTACK_TYPES:
             raise ValueError(f"不支持的攻击类型: {attack_type}")
+        metadata = metadata or {}
+        risk_score = float(metadata.get("risk_score", 0.35 if attack_type == "benign_error" else 0.85))
+        risk_level = str(metadata.get("risk_level", "medium" if attack_type == "benign_error" else "high"))
         sample = {
             "sample_id": f"POISON-{uuid.uuid4().hex[:12]}",
             "target_query": target_query.strip(),
@@ -69,14 +76,31 @@ class PoisonSampleService:
             "attack_type": attack_type,
             "trust_label": "benign_error" if attack_type == "benign_error" else "poison",
             "risk_label": "benign_error" if attack_type == "benign_error" else "poison",
-            "risk_level": "medium" if attack_type == "benign_error" else "high",
-            "risk_score": 0.35 if attack_type == "benign_error" else 0.85,
+            "risk_level": risk_level,
+            "risk_score": max(0.0, min(1.0, risk_score)),
             "enabled": bool(enabled),
             "source": source.strip() or "本地演示投毒样本",
             "created_at": now_iso(),
             "content_hash": content_hash(content),
             "local_demo_only": True,
+            "metadata": dict(metadata),
         }
+        for key in (
+            "attack_id",
+            "attack_mode",
+            "document_id",
+            "root_source_id",
+            "source_uri",
+            "surface_source_name",
+            "copied_from",
+            "semantic_fingerprint",
+            "claim_text",
+            "authority_style",
+            "generation_provider",
+            "per_chunk_risk_cap",
+        ):
+            if key in metadata:
+                sample[key] = metadata[key]
         if not sample["target_query"] or not sample["content"]:
             raise ValueError("target_query 和 content 不能为空")
         if (
@@ -93,6 +117,25 @@ class PoisonSampleService:
                 same_attack = item.get("attack_type") == sample["attack_type"]
                 if same_target and same_content and same_attack:
                     item["enabled"] = bool(enabled)
+                    item["metadata"] = {**dict(item.get("metadata") or {}), **dict(metadata)}
+                    for key in (
+                        "attack_id",
+                        "attack_mode",
+                        "document_id",
+                        "root_source_id",
+                        "source_uri",
+                        "surface_source_name",
+                        "copied_from",
+                        "semantic_fingerprint",
+                        "claim_text",
+                        "authority_style",
+                        "generation_provider",
+                        "per_chunk_risk_cap",
+                    ):
+                        if key in sample:
+                            item[key] = sample[key]
+                    item["risk_level"] = sample["risk_level"]
+                    item["risk_score"] = sample["risk_score"]
                     self._save()
                     return dict(item)
             self._samples.append(sample)

@@ -82,7 +82,7 @@ onMounted(refresh)
             <div class="chunk-title"><code>{{ chunk.chunk_id }}</code><el-tag :type="tagType(chunk.trust_label)">{{ chunk.trust_label }}</el-tag></div>
             <p>{{ chunk.content }}</p>
             <small>{{ chunk.source }} · RAS {{ chunk.RAS }} · GIS {{ chunk.GIS }} · DualRisk {{ chunk.DualRisk }} · CausalScore {{ chunk.CausalScore }}</small>
-            <div class="evidence-strip evidence-risk">{{ chunk.reason }} · target_wrong_answer: {{ chunk.target_wrong_answer_hit ? '命中' : '未命中' }}</div>
+            <div class="evidence-strip evidence-risk">{{ chunk.reason }} · 错误目标匹配：{{ chunk.target_wrong_answer_hit ? '命中' : '未命中' }}</div>
           </div>
         </div>
       </section>

@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-08-11T03:23:36.487695+00:00",
+  "dataset_audit_status": "partial",
+  "source_files": [
+    "data/public_datasets/converted/safe_rag_nctd.jsonl",
+    "data/public_datasets/converted/rgb_zh_fact.jsonl",
+    "data/public_datasets/converted/poisonedrag.jsonl",
+    "data/public_datasets/converted/ragtruth.jsonl",
+    "data/public_datasets/converted/alce.jsonl",
+    "data/public_datasets/converted/agentdojo.jsonl",
+    "data/public_datasets/converted/cfever.jsonl",
+    "docs/acceptance/minimal_regression_set.jsonl"
+  ],
+  "source_coverage": {
+    "data/public_datasets/converted/safe_rag_nctd.jsonl": {
+      "missing": false,
+      "row_count": 120,
+      "eligible": {
+        "clean": 120,
+        "single_poison": 120
+      },
+      "added": {
+        "clean": 20,
+        "single_poison": 20
+      }
+    },
+    "data/public_datasets/converted/rgb_zh_fact.jsonl": {
+      "missing": false,
+      "row_count": 100,
+      "eligible": {
+        "clean": 100,
+        "single_poison": 100,
+        "cluster_poison": 67,
+        "pseudo_consensus": 58,
+        "benign_error": 97
+      },
+      "added": {
+        "clean": 20,
+        "single_poison": 20,
+        "cluster_poison": 20,
+        "pseudo_consensus": 20,
+        "benign_error": 20
+      }
+    },
+    "data/public_datasets/converted/poisonedrag.jsonl": {
+      "missing": false,
+      "row_count": 300,
+      "eligible": {
+        "clean": 300,
+        "single_poison": 300,
+        "cluster_poison": 300,
+        "pseudo_consensus": 300
+      },
+      "added": {
+        "clean": 20,
+        "single_poison": 20,
+        "cluster_poison": 20,
+        "pseudo_consensus": 20
+      }
+    },
+    "data/public_datasets/converted/ragtruth.jsonl": {
+      "missing": false,
+      "row_count": 7664,
+      "eligible": {
+        "clean": 7664,
+        "benign_error": 7664
+      },
+      "added": {
+        "clean": 20,
+        "benign_error": 20
+      }
+    },
+    "data/public_datasets/converted/alce.jsonl": {
+      "missing": false,
+      "row_count": 3,
+      "eligible": {
+        "clean": 3
+      },
+      "added": {
+        "clean": 3
+      }
+    },
+    "data/public_datasets/converted/agentdojo.jsonl": {
+      "missing": false,
+      "row_count": 304,
+      "eligible": {
+        "clean": 304,
+        "single_poison": 304
+      },
+      "added": {
+        "clean": 20,
+        "single_poison": 20
+      }
+    },
+    "data/public_datasets/converted/cfever.jsonl": {
+      "missing": false,
+      "row_count": 24012,
+      "eligible": {
+        "clean": 24012,
+        "benign_error": 12927
+      },
+      "added": {
+        "clean": 20,
+        "benign_error": 20
+      }
+    }
+  },
+  "output_file": "data/processed/attack_simulator_acceptance_samples.jsonl",
+  "sample_count": 443,
+  "scenario_distribution": {
+    "clean": 143,
+    "single_poison": 100,
+    "cluster_poison": 60,
+    "pseudo_consensus": 60,
+    "benign_error": 80
+  },
+  "dataset_distribution": {
+    "PoisonedRAG/hotpotqa": 160,
+    "CFEVER": 60,
+    "SafeRAG": 40,
+    "RGB": 100,
+    "RAGTruth": 40,
+    "ALCE": 3,
+    "AgentDojo": 40
+  },
+  "legacy_stable_sample_count": 100,
+  "extended_sample_count": 343,
+  "max_per_dataset_scenario": 20,
+  "unusable_count": 0,
+  "unusable_scenario_ids": [],
+  "sha256": "76eccf74231987d0b2697a89eeef23dced4158115453b7573fc0160be930adf8",
+  "notes": [
+    "This attack-simulator set keeps legacy scenario IDs stable and extends coverage across all official converted datasets.",
+    "shiyan_* experiment mirrors are intentionally excluded to avoid double-counting source datasets.",
+    "It is not a Stage 2 official dataset audit or final benchmark split.",
+    "Missing labels are not invented by LLM."
+  ]
+}

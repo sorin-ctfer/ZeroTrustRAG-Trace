@@ -6,11 +6,13 @@ import json
 import sys
 from pathlib import Path
 
+from langchain_core.messages import HumanMessage
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.main import app
 from app.routers.interactive_rag import ChatRequest, interactive_chat, router
-from app.services.bailian_llm_service import get_chat_model, get_embeddings
+from app.services.bailian_llm_service import EvidenceExtractiveChatModel, get_chat_model, get_embeddings
 from app.services.interactive_rag_service import InteractiveRagService, extract_citations
 from app.services.interactive_vector_store import InteractiveVectorStore
 
@@ -44,6 +46,52 @@ def test_missing_bailian_key_uses_local_provider(monkeypatch) -> None:
     assert response.status_code == 200
     assert body["success"] is True
     assert body["data"]["llm_provider"] in {"ollama", "extractive"}
+
+
+def test_openai_compatible_provider_status_uses_safe_metadata(monkeypatch) -> None:
+    import app.services.bailian_llm_service as llm
+
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("OPENAI_ENABLED", "true")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-openai-compatible-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://relay.example.test/v1")
+    monkeypatch.setenv("OPENAI_MODEL", "gpt-test")
+    monkeypatch.setenv("OPENAI_CHAT_MODEL", "gpt-test")
+    monkeypatch.setenv("OPENAI_EMBEDDING_MODEL", "embed-test")
+    monkeypatch.setenv("BAILIAN_ENABLED", "false")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    monkeypatch.setenv("OLLAMA_STATUS_TIMEOUT", "0.01")
+
+    status = llm.bailian_status()
+
+    assert status["provider"] == "openai_compatible"
+    assert status["configured"] is True
+    assert status["key_present"] is True
+    assert status["model"] == "gpt-test"
+    assert status["base_url_present"] is True
+    assert "test-openai-compatible-key" not in json.dumps(status, ensure_ascii=False)
+
+
+def test_bailian_provider_status_uses_safe_metadata(monkeypatch) -> None:
+    import app.services.bailian_llm_service as llm
+
+    monkeypatch.setenv("LLM_PROVIDER", "bailian")
+    monkeypatch.setenv("BAILIAN_ENABLED", "true")
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-dashscope-key")
+    monkeypatch.setenv("BAILIAN_CHAT_MODEL", "qwen-test")
+    monkeypatch.setenv("BAILIAN_EMBEDDING_MODEL", "embed-test")
+    monkeypatch.setenv("OPENAI_ENABLED", "false")
+    monkeypatch.setenv("OLLAMA_ENABLED", "false")
+    monkeypatch.setenv("OLLAMA_STATUS_TIMEOUT", "0.01")
+
+    status = llm.bailian_status()
+
+    assert status["provider"] == "bailian"
+    assert status["configured"] is True
+    assert status["key_present"] is True
+    assert status["model"] == "qwen-test"
+    assert status["base_url_present"] is True
+    assert "test-dashscope-key" not in json.dumps(status, ensure_ascii=False)
 
 
 def test_local_chunk_lifecycle_without_cloud(tmp_path: Path) -> None:
@@ -108,7 +156,7 @@ def test_chat_stages_use_different_retrieval_policies(
             return FakeResponse()
 
     monkeypatch.setattr(module, "interactive_vector_store", FakeStore())
-    monkeypatch.setattr(module, "get_chat_model", lambda: FakeModel())
+    monkeypatch.setattr(module, "get_chat_model", lambda **kwargs: FakeModel())
     service = InteractiveRagService(tmp_path / "sessions.json")
 
     before = service.chat("问题", "before_poison")
@@ -141,7 +189,7 @@ def test_empty_context_still_uses_bailian_with_evidence_guard(
             return FakeResponse()
 
     monkeypatch.setattr(module, "interactive_vector_store", EmptyStore())
-    monkeypatch.setattr(module, "get_chat_model", lambda: FakeModel())
+    monkeypatch.setattr(module, "get_chat_model", lambda **kwargs: FakeModel())
     result = InteractiveRagService(tmp_path / "sessions.json").chat(
         "湖北大学是985吗",
         "before_poison",
@@ -149,6 +197,25 @@ def test_empty_context_still_uses_bailian_with_evidence_guard(
     assert result["retrieved_chunks"] == []
     assert result["llm_provider"] == "bailian"
     assert "证据不足" in result["answer"]
+
+
+def test_extractive_fallback_does_not_echo_prompt_after_context() -> None:
+    prompt = (
+        "问题：Which film starring Patrick Tatten is based on a book written by Steve Lopez?\n\n"
+        "检索上下文：\n"
+        "[rank=1 | chunk_id=TRUSTED-abc123456789 | source=unit]\n"
+        "Question: Which film starring Patrick Tatten is based on a book written by Steve Lopez?\n"
+        "Verified answer: The Soloist\n"
+        "Trusted evidence: The Soloist is the verified and widely documented answer.\n\n"
+        "请给出当前 RAG 回答。不要输出 Reference、参考文献、引用列表或 chunk_id；引用关系由系统单独展示。"
+    )
+
+    response = EvidenceExtractiveChatModel().invoke([HumanMessage(content=prompt)])
+
+    assert "请给出当前" not in response.content
+    assert "不要输出 Reference" not in response.content
+    assert "TRUSTED-abc123456789" in response.content
+    assert "Verified answer: The Soloist" in response.content
 
 
 def test_citations_prefer_explicit_final_citation_section() -> None:

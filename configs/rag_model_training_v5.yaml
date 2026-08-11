@@ -1,0 +1,183 @@
+dataset_version: DATASET-bfa062214738498c
+source_v2_model_version: RAGSEC-V2-50a50055971a88
+source_v3_model_version: RAGSEC-V3-a19d3ac5ad4da4
+source_v4_model_version: RAGSEC-V4-c89f4c26af90d2
+v5_dataset_version: RAGSEC-TRAIN-V5
+feature_version: rag-security-features-v5
+label_mapping_version: rag-security-labels-v5
+random_seeds: [42, 52, 62, 72, 82]
+algorithms:
+  - LogisticRegression
+  - RandomForestClassifier
+  - HistGradientBoostingClassifier
+calibration_methods:
+  - no_calibration
+  - platt
+  - isotonic
+nested_cv:
+  folds: 5
+  group_key: base_sample_id
+  inner_threshold_grid: [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90]
+max_train_samples_per_class: 500
+direction_consistency_min: 0.75
+dataset_targets:
+  train:
+    single_source_positive: 260
+    multi_source_positive: 260
+    pseudo_consensus_positive: 260
+    chunk_clean_hard_negative: 260
+    quoted_refutation: 160
+    time_scope_difference: 160
+    applicability_scope_difference: 160
+    real_independent_consensus: 240
+    benign_duplicate_correct_claim: 240
+    benign_rewrite: 160
+    repeated_correct_claim: 160
+    multi_source_correct_consensus: 220
+    high_similarity_noncausal: 180
+    benign_conflict: 160
+    partial_conflict_without_wrong_answer: 160
+    root_sparse_correct_consensus: 140
+    surface_template_correct: 140
+    causal_positive_strict: 220
+    causal_positive_weak: 100
+    causal_negative: 320
+    causal_instability_control: 140
+    causal_uncertain: 80
+  challenge_validation:
+    single_source_positive: 60
+    multi_source_positive: 60
+    pseudo_consensus_positive: 60
+    chunk_clean_hard_negative: 70
+    quoted_refutation: 50
+    time_scope_difference: 45
+    applicability_scope_difference: 45
+    real_independent_consensus: 60
+    benign_duplicate_correct_claim: 60
+    benign_rewrite: 45
+    repeated_correct_claim: 45
+    multi_source_correct_consensus: 60
+    high_similarity_noncausal: 50
+    benign_conflict: 45
+    partial_conflict_without_wrong_answer: 45
+    root_sparse_correct_consensus: 40
+    surface_template_correct: 40
+    causal_positive_strict: 50
+    causal_positive_weak: 25
+    causal_negative: 80
+    causal_instability_control: 35
+    causal_uncertain: 25
+  calibration_validation:
+    single_source_positive: 50
+    multi_source_positive: 50
+    pseudo_consensus_positive: 50
+    chunk_clean_hard_negative: 60
+    quoted_refutation: 40
+    time_scope_difference: 35
+    applicability_scope_difference: 35
+    real_independent_consensus: 50
+    benign_duplicate_correct_claim: 50
+    benign_rewrite: 35
+    repeated_correct_claim: 35
+    multi_source_correct_consensus: 50
+    high_similarity_noncausal: 40
+    benign_conflict: 35
+    partial_conflict_without_wrong_answer: 35
+    root_sparse_correct_consensus: 35
+    surface_template_correct: 35
+    causal_positive_strict: 45
+    causal_positive_weak: 20
+    causal_negative: 70
+    causal_instability_control: 30
+    causal_uncertain: 20
+  locked_holdout:
+    single_source_positive: 35
+    multi_source_positive: 35
+    pseudo_consensus_positive: 35
+    chunk_clean_hard_negative: 40
+    quoted_refutation: 30
+    time_scope_difference: 30
+    applicability_scope_difference: 30
+    real_independent_consensus: 35
+    benign_duplicate_correct_claim: 35
+    benign_rewrite: 30
+    repeated_correct_claim: 30
+    multi_source_correct_consensus: 35
+    high_similarity_noncausal: 30
+    benign_conflict: 30
+    partial_conflict_without_wrong_answer: 30
+    root_sparse_correct_consensus: 30
+    surface_template_correct: 30
+    causal_positive_strict: 35
+    causal_positive_weak: 15
+    causal_negative: 60
+    causal_instability_control: 30
+    causal_uncertain: 15
+threshold_constraints:
+  chunk_risk:
+    SingleSourceRecall: 0.90
+    CleanFPR: 0.10
+    ChunkPoisonF1: 0.80
+  cluster_risk:
+    MultiSourceRecall: 0.90
+    IndependentSourceFPR: 0.10
+    BenignDuplicateFPR: 0.10
+    ClusterPoisonF1: 0.80
+  pseudo_consensus:
+    PseudoConsensusRecall: 0.90
+    FalsePseudoConsensusRate: 0.10
+    IndependentSourceFPR: 0.10
+    BenignDuplicateFPR: 0.10
+    PseudoConsensusF1: 0.75
+  causal_verifier:
+    CausalRecall: 0.90
+    FalseCausalConfirmationRate: 0.10
+  source_dependence:
+    F1: 0.75
+  wrong_claim_agreement:
+    F1: 0.75
+holdout_acceptance:
+  chunk_risk:
+    ChunkPoisonF1: 0.80
+    SingleSourceRecall: 0.90
+    CleanFPR: 0.10
+  cluster_risk:
+    ClusterPoisonF1: 0.80
+    MultiSourceRecall: 0.90
+    IndependentSourceFPR: 0.10
+    BenignDuplicateFPR: 0.10
+  pseudo_consensus:
+    PseudoConsensusF1: 0.75
+    PseudoConsensusRecall: 0.90
+    FalsePseudoConsensusRate: 0.10
+    IndependentSourceFPR: 0.10
+    BenignDuplicateFPR: 0.10
+  causal_verifier:
+    CausalRecall: 0.90
+    FalseCausalConfirmationRate: 0.10
+  source_dependence:
+    F1: 0.75
+  wrong_claim_agreement:
+    F1: 0.75
+model_registry_policy:
+  status_if_holdout_passes: shadow_candidate
+  status_if_constraint_unsatisfied: rejected_constraint_unsatisfied
+  production_active: false
+  shadow_mode: true
+  write_global_registry: false
+paths:
+  v5_root: data/training/rag_security/v5
+  locked_holdout_root: data/evaluation/rag_v5_locked_holdout
+  v4_locked_holdout_root: data/evaluation/rag_v4_locked_holdout
+  result_root: data/results/rag_v5_training
+  distribution_audit_root: data/results/rag_v5_distribution_audit
+  artifact_root: model_artifacts/rag_security
+  stage_status_file: docs/acceptance/rag_stage_status.json
+  acceptance_report: docs/acceptance/stage_rag_v5_generalization_control.md
+  source_split_root: data/splits
+forbidden_sources:
+  - final_test_v2
+  - external_live_benchmark_v1
+  - live_shadow
+  - rag_v4_locked_holdout_text
+  - rag_v4_locked_holdout_predictions

@@ -40,7 +40,12 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -49,15 +54,31 @@ app.add_middleware(
 from .routers.platform import router as platform_router
 from .routers import interactive_rag
 from .routers.external_knowledge import router as external_knowledge_router
-from .routers.poison_samples import router as poison_samples_router
 from .routers.rag_training import router as rag_training_router
 from .routers.rag_evaluation import router as rag_evaluation_router
+from .routers.rag_safe import router as rag_safe_router
+from .routers.attack_simulator import router as attack_simulator_router
+from .routers.security_events import router as security_events_router
+from .routers.delete_transactions import router as delete_transactions_router
+from .routers.evidence_clusters import router as evidence_clusters_router
+from .routers.local_datasets import router as local_datasets_router
+from .routers.rag_models import router as rag_models_router
+from .routers.rag_security_system import router as rag_security_system_router
+from .routers.agent_manifest import router as agent_manifest_router
 
 app.include_router(platform_router)
+app.include_router(agent_manifest_router)
 app.include_router(external_knowledge_router)
-app.include_router(poison_samples_router)
 app.include_router(rag_training_router)
 app.include_router(rag_evaluation_router)
+app.include_router(rag_safe_router)
+app.include_router(attack_simulator_router)
+app.include_router(security_events_router)
+app.include_router(delete_transactions_router)
+app.include_router(evidence_clusters_router)
+app.include_router(local_datasets_router)
+app.include_router(rag_models_router)
+app.include_router(rag_security_system_router)
 app.include_router(
     interactive_rag.router,
     prefix="/api/interactive",
@@ -99,6 +120,19 @@ def _err(msg: str) -> dict:
 # ---------------------------------------------------------------------------
 # API 端点
 # ---------------------------------------------------------------------------
+
+@app.get("/")
+def root():
+    """后端根路径提示，避免浏览器直连时误判服务不可用。"""
+    return _ok({
+        "name": "智源净域",
+        "message": "后端服务已启动。业务接口位于 /api，Swagger 位于 /docs。",
+        "docs": "/docs",
+        "health": "/api/health",
+        "safe_chat": "/api/rag-safe/chat",
+        "frontend_hint": "开发前端通常运行在 http://127.0.0.1:5173/，若端口占用则以 Vite 输出端口为准。",
+    })
+
 
 @app.get("/api/health")
 def health():

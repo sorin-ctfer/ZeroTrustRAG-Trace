@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { externalKnowledgeApi, interactiveSessionApi, poisonSamplesApi, trainingApi } from '@/api/lab'
+import { externalKnowledgeApi, interactiveSessionApi, trainingApi } from '@/api/lab'
+import { ragSecurityApi } from '@/api/ragSecurity'
 import { useAsyncTask } from '@/composables/useAsyncTask'
 
 const router = useRouter()
 const externalStats = ref<any>({})
 const trainingStats = ref<any>({})
 const trainingStatus = ref<any>({})
-const samples = ref<any[]>([])
 const sessions = ref<any[]>([])
 const publicSources = ref<any[]>([])
+const trainedModels = ref<any[]>([])
 const { loading, error, execute } = useAsyncTask()
 
 const latestSession = computed(() => sessions.value[0] || {})
@@ -18,36 +19,37 @@ const highRiskSessions = computed(() => sessions.value.filter(item => item.risk_
 const cards = computed(() => [
   ['可信知识 Chunk', externalStats.value.chunk_count || 0],
   ['训练样本', trainingStats.value.sample_count || 0],
-  ['投毒知识样本', samples.value.length],
+  ['训练模型', trainedModels.value.length],
   ['实验室 Session', sessions.value.length],
   ['高风险 Session', highRiskSessions.value],
   ['公开数据源', publicSources.value.length],
 ])
 const capabilities = computed(() => [
   ['交互实验室', `当前检测模式：${trainingStatus.value.mode || '规则模式'}，回答生成过程在实验 session 中按证据范围记录。`],
-  ['数据集驱动投毒知识', `投毒知识来自训练数据集 poison/benign_error 样本，当前可选 ${samples.value.length} 条。`],
+  ['训练模型诊断', `已发现 ${trainedModels.value.length} 个 RAGSEC 产物，V5/V6 保持 rejected，仅作为检测链路诊断输出。`],
+  ['攻击模拟沙箱', '攻击材料通过受控 session 生成和注入，不再提供独立样本库入口。'],
   ['Session 风险闭环', `最近 session 风险：${latestSession.value.risk_level || '暂无'}；报告和纠偏均绑定 session。`],
 ])
 
 const load = async () => {
   const data = await execute(async () => {
-    const [external, trainStats, trainStatus, poisonSamples, labSessions, sources] = await Promise.all([
+    const [external, trainStats, trainStatus, labSessions, sources, models] = await Promise.all([
       externalKnowledgeApi.stats(),
       trainingApi.stats(),
       trainingApi.status(),
-      poisonSamplesApi.list(),
       interactiveSessionApi.sessions(),
       trainingApi.publicSources(),
+      ragSecurityApi.models(),
     ])
-    return { external, trainStats, trainStatus, poisonSamples, labSessions, sources }
+    return { external, trainStats, trainStatus, labSessions, sources, models }
   })
   if (!data) return
   externalStats.value = data.external
   trainingStats.value = data.trainStats
   trainingStatus.value = data.trainStatus
-  samples.value = data.poisonSamples
   sessions.value = data.labSessions
   publicSources.value = data.sources
+  trainedModels.value = data.models
 }
 
 onMounted(load)
@@ -56,7 +58,7 @@ onMounted(load)
 <template>
   <div class="page-head">
     <h1>系统仪表盘</h1>
-    <p>汇总数据集、可信知识、投毒样本、训练检测模式和 session 风险状态。</p>
+    <p>汇总数据集、可信知识、训练检测模式和 session 风险状态。</p>
   </div>
   <el-alert v-if="error" class="error-alert" type="error" :title="error" show-icon :closable="false" />
   <div v-loading="loading" class="stat-grid">
@@ -69,7 +71,6 @@ onMounted(load)
     <div class="toolbar">
       <el-button type="primary" @click="router.push('/interactive-rag-lab')">进入交互实验室</el-button>
       <el-button @click="router.push('/rag-training')">管理训练数据集</el-button>
-      <el-button @click="router.push('/reports')">查看 Session 报告</el-button>
     </div>
     <h2 class="panel-title mt-12">当前闭环</h2>
     <div class="cap-grid">

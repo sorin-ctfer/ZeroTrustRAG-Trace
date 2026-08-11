@@ -1,0 +1,35 @@
+stage: rag_v9_public_dataset_gpu_training_stage
+model_prefix: RAGSEC-V9
+dataset_version: rag-v9-public-dataset-v1
+feature_schema_version: rag-v9-runtime-schema-v1
+
+paths:
+  processed_root: data/processed/rag_v9
+  result_root: data/results/rag_v9_training
+  cross_dataset_result_root: data/results/rag_v9_cross_dataset
+  artifact_root: model_artifacts/rag_security
+  v6_final_sealed_root: data/evaluation/rag_v6_final_sealed_holdout
+  acceptance_report: docs/acceptance/stage_rag_v9_public_dataset_gpu_training.md
+  stage_status_file: docs/acceptance/rag_stage_status.json
+
+training:
+  require_cuda: true
+  seeds: [42, 43, 44, 45, 46]
+  max_length_small_gpu: 512
+  max_length_mid_gpu: 768
+  max_length_large_gpu: 1024
+  batch_size_small_gpu: 4
+  gradient_accumulation_small_gpu: 8
+  mixed_precision: auto
+  gradient_checkpointing: true
+  allow_cpu_fallback: false
+
+shortcut_gates:
+  accuracy: 0.75
+  f1: 0.75
+  auroc: 0.80
+
+release:
+  production_active: false
+  candidate_shadow_gate: blocked_missing_human_pilot
+  max_status_without_human_pilot: diagnostic_only

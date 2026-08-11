@@ -1,7 +1,7 @@
 {
   "training_status": "已训练",
   "mode": "训练模型模式",
-  "trained_at": "2026-07-02T06:12:21.735755+00:00",
+  "trained_at": "2026-08-03T12:32:52.547163+00:00",
   "model_type": "logistic_regression",
   "metrics": {
     "Precision": 0.9541,

@@ -13,7 +13,25 @@ const loading = ref(false)
 const modelType = ref('logistic_regression')
 const publicLimit = ref(120)
 const selectedPublicSource = ref('safe_rag_nctd')
+const localLoading = ref(false)
+const localFiles = ref<any[]>([])
+const localManifest = ref<any>({})
+const localSplitManifest = ref<any>({})
+const localLeakageReport = ref<any>({})
+const localConversionReport = ref<any>({})
 const matrix = computed(() => metrics.value.confusion_matrix || [[0, 0], [0, 0]])
+const localClassification = computed(() => {
+  const counts: Record<string, number> = {}
+  localFiles.value.forEach((item: any) => {
+    const key = item.classification || 'unknown'
+    counts[key] = (counts[key] || 0) + 1
+  })
+  return counts
+})
+const localDatasets = computed(() => {
+  const datasets = localManifest.value?.manifest?.datasets || {}
+  return Object.values(datasets)
+})
 
 const refresh = async () => {
   stats.value = await trainingApi.stats()
@@ -21,8 +39,27 @@ const refresh = async () => {
   metrics.value = await trainingApi.metrics()
   samples.value = await trainingApi.samples()
   publicSources.value = await trainingApi.publicSources()
+  await loadLocalGovernance()
   if (!publicSources.value.some(item => item.key === selectedPublicSource.value) && publicSources.value[0]) {
     selectedPublicSource.value = publicSources.value[0].key
+  }
+}
+const loadLocalGovernance = async () => {
+  try {
+    const [files, manifest, split, leakage, conversion] = await Promise.allSettled([
+      trainingApi.localFiles(),
+      trainingApi.localManifest(),
+      trainingApi.localSplitManifest(),
+      trainingApi.localLeakageReport(),
+      trainingApi.localConversionReport(),
+    ])
+    if (files.status === 'fulfilled') localFiles.value = files.value
+    if (manifest.status === 'fulfilled') localManifest.value = manifest.value
+    if (split.status === 'fulfilled') localSplitManifest.value = split.value
+    if (leakage.status === 'fulfilled') localLeakageReport.value = leakage.value
+    if (conversion.status === 'fulfilled') localConversionReport.value = conversion.value
+  } catch {
+    // Local governance artifacts may not exist before the first audit.
   }
 }
 const run = async (task: () => Promise<any>, message: string) => {
@@ -35,6 +72,18 @@ const run = async (task: () => Promise<any>, message: string) => {
     ElMessage.error(error.message || '操作失败')
   } finally {
     loading.value = false
+  }
+}
+const runLocal = async (task: () => Promise<any>, message: string) => {
+  localLoading.value = true
+  try {
+    await task()
+    await loadLocalGovernance()
+    ElMessage.success(message)
+  } catch (error: any) {
+    ElMessage.error(error.message || '本地数据治理操作失败')
+  } finally {
+    localLoading.value = false
   }
 }
 onMounted(refresh)
@@ -100,6 +149,44 @@ onMounted(refresh)
       </el-table-column>
       <el-table-column prop="description" label="说明" show-overflow-tooltip />
       <el-table-column prop="converted_path" label="转换输出" width="280" show-overflow-tooltip />
+    </el-table>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">本地数据治理</h2>
+    <div class="toolbar">
+      <el-button type="primary" :loading="localLoading" @click="runLocal(() => trainingApi.localAudit(), '本地数据审计已完成')">审计本地数据</el-button>
+      <el-button :loading="localLoading" @click="runLocal(() => trainingApi.localConvert(), '统一 Schema 转换已完成')">转换统一 Schema</el-button>
+      <el-button :loading="localLoading" @click="runLocal(() => trainingApi.localSplit(), '防泄漏划分已生成')">生成防泄漏划分</el-button>
+    </div>
+    <div class="metric-grid mt-12">
+      <div><span>文件数量</span><strong>{{ localFiles.length || '-' }}</strong></div>
+      <div><span>source</span><strong>{{ localClassification.source || 0 }}</strong></div>
+      <div><span>derived</span><strong>{{ localClassification.derived || 0 }}</strong></div>
+      <div><span>experiment</span><strong>{{ localClassification.experiment || 0 }}</strong></div>
+      <div><span>result</span><strong>{{ localClassification.result || 0 }}</strong></div>
+      <div><span>unknown</span><strong>{{ localClassification.unknown || 0 }}</strong></div>
+    </div>
+    <div class="metric-grid mt-12">
+      <div><span>train</span><strong>{{ localSplitManifest.counts?.train ?? '-' }}</strong></div>
+      <div><span>validation</span><strong>{{ localSplitManifest.counts?.validation ?? '-' }}</strong></div>
+      <div><span>test</span><strong>{{ localSplitManifest.counts?.test ?? '-' }}</strong></div>
+      <div><span>holdout</span><strong>{{ localSplitManifest.counts?.holdout_unknown ?? '-' }}</strong></div>
+      <div><span>严重泄漏</span><strong>{{ localLeakageReport.SevereLeakageCount ?? '-' }}</strong></div>
+      <div><span>划分状态</span><strong>{{ localSplitManifest.split_success === false ? 'failed' : (localSplitManifest.split_success === true ? 'passed' : '-') }}</strong></div>
+    </div>
+    <p class="subtle mt-12">
+      dataset_version {{ localManifest.data_version?.dataset_version || '-' }} · split_version {{ localSplitManifest.split_version || '-' }} · 转换 {{ localConversionReport.converted_record_count ?? '-' }} 条
+    </p>
+    <el-table :data="localDatasets" class="mt-12" height="260">
+      <el-table-column prop="display_name" label="Dataset" width="180" />
+      <el-table-column prop="role" label="Role" width="220" show-overflow-tooltip />
+      <el-table-column prop="local_source_record_count" label="本地源记录" width="120" />
+      <el-table-column prop="experiment_scale" label="实验记录" width="110" />
+      <el-table-column prop="license_status" label="许可" width="100" />
+      <el-table-column label="文件数" width="90">
+        <template #default="{ row }">{{ row.files?.length || 0 }}</template>
+      </el-table-column>
     </el-table>
   </section>
 

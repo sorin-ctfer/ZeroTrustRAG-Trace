@@ -3,15 +3,14 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   Check,
-  Coin,
   DataAnalysis,
-  Document,
   Files,
   Fold,
   Grid,
+  Operation,
   Menu as MenuIcon,
+  Promotion,
   Search,
-  Share,
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -22,23 +21,21 @@ const menuGroups = [
     title: '运行概览',
     items: [
       ['/dashboard', '系统仪表盘', Grid],
-      ['/reports', '风险报告', Document],
     ],
   },
   {
     title: '知识与数据',
     items: [
       ['/external-knowledge', '外部可信知识库', Files],
-      ['/knowledge', '知识库管理', Files],
       ['/rag-training', 'RAG 训练评测', DataAnalysis],
-      ['/poison-samples', '演示投毒样本', Coin],
     ],
   },
   {
     title: '检测处置',
     items: [
+      ['/rag-attack-sandbox', '攻击器', Operation],
       ['/interactive-rag-lab', '交互实验室', Search],
-      ['/poison-propagation', '投毒传播图谱', Share],
+      ['/poison-propagation', '投毒传播图谱', Promotion],
     ],
   },
 ]
@@ -47,11 +44,22 @@ const titleMap = new Map(
   menuGroups.flatMap(group => group.items.map(([path, label]) => [path, label])),
 )
 titleMap.set('/interactive-correction', '可信纠偏')
+titleMap.set('/rag-attack-sandbox', '攻击模拟沙盒')
+titleMap.set('/rag-security-events', '安全审计')
+titleMap.set('/poison-propagation', '投毒传播图谱')
+titleMap.set('/evaluation-center', '数据集评测')
+titleMap.set('/security-overview', '系统总览')
+titleMap.set('/interactive-rag-lab', '交互实验室')
+titleMap.set('/reports', '风险报告')
+titleMap.set('/knowledge-bases', '知识库管理')
+titleMap.set('/rag-model-governance', '模型治理')
 
 const currentTitle = computed(() => {
   const direct = titleMap.get(route.path)
   if (direct) return direct
   if (route.path.startsWith('/interactive-correction')) return '可信纠偏'
+  if (route.path.startsWith('/rag-attack-sandbox')) return '攻击模拟沙盒'
+  if (route.path.startsWith('/rag-security-events')) return '安全审计'
   if (route.path.startsWith('/poison-propagation')) return '投毒传播图谱'
   return '工作台'
 })

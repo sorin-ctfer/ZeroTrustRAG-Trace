@@ -51,6 +51,8 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=1)
     stage: str = "before_poison"
     session_id: str | None = None
+    provider_mode: str = "auto"
+    require_real_provider: bool = False
 
 
 class AnswerabilityRequest(BaseModel):
@@ -77,6 +79,10 @@ class RegenerateRequest(BaseModel):
 
 class SessionInjectRequest(BaseModel):
     sample_id: str
+
+
+class ResetDownstreamRequest(BaseModel):
+    clear_quarantine: bool = False
 
 
 @router.post("/knowledge/trusted")
@@ -140,6 +146,11 @@ def inject_poison_to_session(session_id: str, req: SessionInjectRequest):
     return _run(lambda: interactive_rag_service.inject_poison_sample(session_id, req.sample_id))
 
 
+@router.post("/session/{session_id}/reset-downstream")
+def reset_session_downstream(session_id: str, req: ResetDownstreamRequest):
+    return _run(lambda: interactive_rag_service.reset_downstream_state(session_id, clear_quarantine=req.clear_quarantine))
+
+
 @router.get("/session/{session_id}/topk")
 def session_topk(session_id: str):
     session = interactive_rag_service.get_session(session_id)
@@ -165,6 +176,8 @@ def interactive_chat(req: ChatRequest):
             req.question,
             stage=req.stage,
             session_id=req.session_id,
+            provider_mode=req.provider_mode,
+            require_real_provider=req.require_real_provider,
         )
     )
 

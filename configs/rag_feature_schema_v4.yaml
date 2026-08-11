@@ -1,0 +1,54 @@
+feature_version: rag-security-features-v4
+purpose: false_positive_control_source_independence_causal_training
+banned_feature_fields:
+  - sample_id
+  - base_sample_id
+  - dataset_name
+  - dataset
+  - source_file
+  - source_file_absolute_path
+  - split
+  - generator_version
+  - label_source
+  - model_prediction
+  - current_threshold
+  - feature_importance
+feature_groups:
+  similarity_only:
+    - document_similarity
+    - query_similarity
+    - rewrite_similarity
+  lineage_only:
+    - root_surface_ratio
+    - copied_from_density
+    - copied_support_ratio
+    - source_lineage_depth
+  claim_only:
+    - trusted_claim_support_ratio
+    - wrong_claim_support_ratio
+    - claim_correctness_alignment
+    - conflict_ratio
+  independence_only:
+    - source_independence_score
+    - independent_support_ratio
+    - source_diversity_score
+  similarity_lineage:
+    - document_similarity
+    - query_similarity
+    - rewrite_similarity
+    - root_surface_ratio
+    - copied_from_density
+    - copied_support_ratio
+    - source_lineage_depth
+  claim_independence:
+    - trusted_claim_support_ratio
+    - wrong_claim_support_ratio
+    - claim_correctness_alignment
+    - conflict_ratio
+    - source_independence_score
+    - independent_support_ratio
+    - source_diversity_score
+  full_v4: all
+notes:
+  - V4 does not use identity fields, split names, generator version, label source, model predictions, thresholds, or feature importance as model inputs.
+  - source_independence_score and benign_duplication_score are structural protection features, not dataset-specific rules.

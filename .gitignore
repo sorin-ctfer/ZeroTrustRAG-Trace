@@ -7,6 +7,10 @@ __pycache__/
 backend/.venv/
 .env
 *.env.local
+百炼api.csv
+*apiKey*.csv
+*APIKey*.csv
+*apikey*.csv
 
 # Node
 node_modules/
@@ -25,12 +29,36 @@ frontend/.ms-playwright/
 Thumbs.db
 
 # Runtime data
+backend/data/*.db
 backend/app/data/knowledge_store.json
 backend/app/data/reports/
 backend/app/data/interactive_chunks.json
 backend/app/data/interactive_sessions.json
+backend/app/data/attack_simulator_runs.json
+backend/app/data/security_events.json
+backend/app/data/delete_transactions.json
+backend/app/data/claims.json
+backend/app/data/evidence_clusters.json
+backend/app/data/source_lineages.json
 data/public_datasets/raw/
 data/public_datasets/converted/
+data/annotations/
+data/evaluation/
+data/results/
+data/splits/
+data/training/
+data/processed/unified_rag_samples.jsonl
+data/processed/cfever_v9/
+data/processed/rag_v*/
+data/processed/rag_v9/
+model_artifacts/
 
 # Local report tooling
 .docx_deps/
+package/pip_cache/
+package/.venv-win-build/
+package/pyinstaller_build/
+package/multi_agent_dist/
+zyjd_system_deploy_*.tar.gz
+backend/rag_v7_pilot_complete_bundle/
+backend/rag_v7_pilot_complete_bundle.zip

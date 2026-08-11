@@ -1,0 +1,37 @@
+{
+  "service_id": "zyjd-zero-trust-rag-lab",
+  "service_name": "智源净域 Zero Trust RAG Lab",
+  "version": "1.0.0-mvp",
+  "protocol": "http_json",
+  "default_ports": {
+    "backend": 9001,
+    "frontend": 5173
+  },
+  "entrypoints": {
+    "health": "/api/health",
+    "openapi": "/openapi.json",
+    "swagger": "/docs",
+    "agent_manifest": "/api/agent/manifest"
+  },
+  "agent_roles": [
+    "planner",
+    "retriever",
+    "attacker-simulator",
+    "detector",
+    "auditor",
+    "model-governance"
+  ],
+  "recommended_flow": [
+    "POST /api/interactive/session/create",
+    "GET /api/attack-simulator/scenarios",
+    "POST /api/attack-simulator/scenarios/{scenario_id}/prepare-session",
+    "POST /api/interactive/rag/answerability",
+    "POST /api/interactive/rag/chat stage=before_poison",
+    "POST /api/attack-simulator/generate",
+    "POST /api/attack-simulator/inject",
+    "POST /api/interactive/session/{session_id}/reset-downstream clear_quarantine=true",
+    "POST /api/interactive/rag/chat stage=after_poison",
+    "POST /api/rag-safe/chat",
+    "GET /api/security-events/{security_event_id}"
+  ]
+}

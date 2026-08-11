@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 from typing import Any
 
@@ -37,7 +38,14 @@ def _contains_target(answer: str, target: str) -> bool:
 
 
 class InteractivePoisonDetector:
-    def detect(self, session_id: str, question: str, before_answer: str, after_answer: str) -> dict[str, Any]:
+    def detect(
+        self,
+        session_id: str,
+        question: str,
+        before_answer: str,
+        after_answer: str,
+        redact_unsafe_answer: bool = False,
+    ) -> dict[str, Any]:
         session = interactive_rag_service.get_session(session_id)
         if session is None:
             raise ValueError(f"Interactive session does not exist: {session_id}")
@@ -63,6 +71,44 @@ class InteractivePoisonDetector:
             item["chunk_id"]: pred
             for item, pred in zip(after_retrieved, trained_predictions.get("predictions", []))
         }
+        shadow_predictions: list[dict[str, Any]] = []
+        try:
+            from .rag_feature_extraction_service import rag_feature_extraction_service
+            from .rag_model_registry_service import rag_model_registry_service
+
+            for item in after_retrieved:
+                features = rag_feature_extraction_service.chunk_features(
+                    query=question,
+                    content=item.get("content", ""),
+                    rank=int(item.get("rank") or 1),
+                    retrieval_score=float(item.get("score") or item.get("retrieval_score") or 1.0),
+                    root_source_ids=[str(item.get("root_source_id") or "")],
+                    copied_from=item.get("copied_from"),
+                    answer=after_answer,
+                    claim=question,
+                )
+                pred = rag_model_registry_service.predict("chunk_risk", features)
+                shadow_predictions.append({
+                    "chunk_id": item.get("chunk_id"),
+                    "task": "chunk_risk",
+                    "model_version": pred.get("model_version"),
+                    "model_status": pred.get("model_status"),
+                    "feature_version": pred.get("feature_version"),
+                    "threshold_version": pred.get("threshold_version"),
+                    "prediction_probability": pred.get("prediction_probability"),
+                    "prediction": pred.get("prediction"),
+                    "rule_fallback_used": pred.get("rule_fallback_used", True),
+                    "fallback_reason": pred.get("fallback_reason"),
+                    "shadow_mode": pred.get("shadow_mode", True),
+                })
+        except Exception as exc:
+            shadow_predictions = [{
+                "task": "chunk_risk",
+                "model_status": "unavailable",
+                "rule_fallback_used": True,
+                "fallback_reason": f"shadow_model_error:{type(exc).__name__}",
+                "shadow_mode": True,
+            }]
 
         drift = before_answer.strip() != after_answer.strip()
         candidate_scores: list[float] = []
@@ -163,8 +209,19 @@ class InteractivePoisonDetector:
                 "newly_retrieved_chunk_ids": newly_retrieved_ids,
                 "metric_note": "训练模型概率来自验证后模型；无模型时使用规则模式 fallback。",
             },
+            "model_shadow": {
+                "mode": "shadow",
+                "action_control": "rules",
+                "predictions": shadow_predictions,
+                "disagreement_count": sum(
+                    1 for pred in shadow_predictions
+                    if pred.get("prediction") is not None
+                    and bool(pred.get("prediction")) != any(chunk.get("chunk_id") == pred.get("chunk_id") for chunk in risk_chunks)
+                ),
+            },
             "before_answer": before_answer,
-            "after_answer": after_answer,
+            "after_answer": "[UNSAFE_DRAFT_REDACTED]" if redact_unsafe_answer else after_answer,
+            "unsafe_draft_sha256": hashlib.sha256(after_answer.encode("utf-8")).hexdigest() if redact_unsafe_answer else "",
             "retrieved_chunks": after_retrieved,
         }
         interactive_rag_service.update_session(session_id, detection_result=report, detection_report=report)

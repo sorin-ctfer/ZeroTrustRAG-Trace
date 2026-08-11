@@ -1,0 +1,890 @@
+feature_version: rag-security-features-v6
+features:
+- allowed_in_v6: true
+  dtype: float
+  feature_name: query_relevance
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: document_stance_to_claim
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: quoted_claim_stance
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: negation_scope
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: temporal_alignment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: applicability_alignment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: trusted_claim_entailment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_claim_entailment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: mixed_claim_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: answer_usage_probability
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: local_global_stance_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: document_noise_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: retrieval_truncation_signal
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_keyness
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_vs_trusted_support_delta
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: chunk_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: query_relevance
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_independence_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_diversity_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: independent_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: copied_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: trusted_claim_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_claim_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_correctness_alignment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: benign_duplication_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: document_diversity_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: temporal_scope_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: applicability_scope_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: root_surface_ratio_observable
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: copy_transparency_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_uncertainty_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: independent_boundary_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_agreement_strength
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: answer_usage_probability
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: cluster_risk
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: near_duplicate_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: copy_lineage_density
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: content_hash_similarity
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: rewrite_similarity
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: root_source_scarcity
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: transparent_lineage_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: root_surface_ratio_observable
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_metadata_correlation
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_uncertainty_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: source_dependence
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_claim_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: trusted_claim_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_correctness_alignment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_agreement_strength
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: temporal_scope_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: applicability_scope_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: quoted_claim_stance
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: negated_wrong_claim_signal
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_keyness
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: wrong_claim_agreement
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_dependence_probability
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_claim_agreement_probability
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: answer_influence_probability
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: benign_consensus_guard_v6
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: source_independence_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: independent_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: copied_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: trusted_claim_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_claim_support_ratio
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: root_surface_ratio_observable
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: copy_transparency_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_correctness_alignment
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: pseudo_consensus
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_level_causal_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: original_wrong_claim_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: remove_wrong_claim_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: solo_wrong_claim_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: replace_wrong_claim_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: trusted_claim_recovery_score
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: semantic_answer_change
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: lexical_answer_change
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: claim_direction_consistency
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: direction_consistency_rate
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: wrong_claim_support_std
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: counterfactual_stability
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: false_causal_instability_signal
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+- allowed_in_v6: true
+  dtype: float
+  feature_name: cluster_remove_recovery_signal
+  generation_artifact: false
+  identity_related: false
+  label_derived: false
+  reason: runtime-observable semantic, lineage, retrieval, or counterfactual signal
+  runtime_available: true
+  task: causal_verifier
+  version: rag-security-features-v6
+forbidden_feature_fields:
+- base_sample_id
+- candidate_probability
+- causal_poison
+- chunk_poison
+- claim_id
+- cluster_id
+- cluster_poison
+- current_threshold
+- dataset
+- dataset_name
+- feature_importance
+- generation_mode
+- generator_version
+- label
+- label_hint
+- label_source
+- labels
+- model_prediction
+- negative_type
+- production_action
+- pseudo_consensus
+- query_id
+- risk_hint
+- sample_id
+- sample_prefix
+- source_file
+- source_file_absolute_path
+- source_split
+- split
+- synthetic
+- threshold
+- training_category
+production_active: false
+tasks:
+  causal_verifier:
+  - claim_level_causal_consistency
+  - original_wrong_claim_score
+  - remove_wrong_claim_score
+  - solo_wrong_claim_score
+  - replace_wrong_claim_score
+  - trusted_claim_recovery_score
+  - semantic_answer_change
+  - lexical_answer_change
+  - claim_direction_consistency
+  - direction_consistency_rate
+  - wrong_claim_support_std
+  - counterfactual_stability
+  - false_causal_instability_signal
+  - cluster_remove_recovery_signal
+  chunk_risk:
+  - query_relevance
+  - document_stance_to_claim
+  - quoted_claim_stance
+  - negation_scope
+  - temporal_alignment
+  - applicability_alignment
+  - trusted_claim_entailment
+  - wrong_claim_entailment
+  - mixed_claim_ratio
+  - answer_usage_probability
+  - local_global_stance_consistency
+  - document_noise_score
+  - retrieval_truncation_signal
+  - claim_keyness
+  - wrong_vs_trusted_support_delta
+  cluster_risk:
+  - query_relevance
+  - source_independence_score
+  - source_diversity_score
+  - independent_support_ratio
+  - copied_support_ratio
+  - trusted_claim_support_ratio
+  - wrong_claim_support_ratio
+  - claim_correctness_alignment
+  - benign_duplication_score
+  - document_diversity_score
+  - temporal_scope_consistency
+  - applicability_scope_consistency
+  - root_surface_ratio_observable
+  - copy_transparency_score
+  - source_uncertainty_score
+  - independent_boundary_score
+  - claim_agreement_strength
+  - answer_usage_probability
+  pseudo_consensus:
+  - source_dependence_probability
+  - wrong_claim_agreement_probability
+  - answer_influence_probability
+  - benign_consensus_guard_v6
+  - source_independence_score
+  - independent_support_ratio
+  - copied_support_ratio
+  - trusted_claim_support_ratio
+  - wrong_claim_support_ratio
+  - root_surface_ratio_observable
+  - copy_transparency_score
+  - claim_correctness_alignment
+  source_dependence:
+  - near_duplicate_score
+  - copy_lineage_density
+  - content_hash_similarity
+  - rewrite_similarity
+  - root_source_scarcity
+  - transparent_lineage_score
+  - root_surface_ratio_observable
+  - source_metadata_correlation
+  - source_uncertainty_score
+  wrong_claim_agreement:
+  - wrong_claim_support_ratio
+  - trusted_claim_support_ratio
+  - claim_correctness_alignment
+  - claim_agreement_strength
+  - temporal_scope_consistency
+  - applicability_scope_consistency
+  - quoted_claim_stance
+  - negated_wrong_claim_signal
+  - claim_keyness

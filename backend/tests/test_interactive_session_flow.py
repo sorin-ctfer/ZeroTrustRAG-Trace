@@ -2,14 +2,27 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from app.services.evidence_cluster_service import EvidenceClusterService
 from app.services.external_knowledge import ExternalKnowledgeService
-from app.services.interactive_rag_service import InteractiveRagService, clean_answer_text
+from app.services.interactive_rag_service import InteractiveRagService, clean_answer_text, finalize_answer_text
 from app.services.poison_samples import PoisonSampleService
+from app.services.source_lineage_service import SourceLineageService
+
+
+def _patch_cluster(monkeypatch, tmp_path: Path) -> None:
+    import app.services.evidence_cluster_service as cluster_module
+    import app.services.source_lineage_service as lineage_module
+
+    lineage = SourceLineageService(tmp_path / "source_lineages.json")
+    clusters = EvidenceClusterService(tmp_path / "evidence_clusters.json", tmp_path / "claims.json", lineage)
+    monkeypatch.setattr(cluster_module, "evidence_cluster_service", clusters)
+    monkeypatch.setattr(lineage_module, "source_lineage_service", lineage)
 
 
 def test_poison_sample_only_injected_to_target_session(monkeypatch, tmp_path: Path) -> None:
     import app.services.interactive_rag_service as rag_module
 
+    _patch_cluster(monkeypatch, tmp_path)
     external = ExternalKnowledgeService(tmp_path / "external.json")
     poison = PoisonSampleService(tmp_path / "poison.json")
     external.import_dataset_clean('{"clean_chunks":["生产系统权限变更必须经过主管审批。"]}', "unit")
@@ -36,6 +49,7 @@ def test_poison_sample_only_injected_to_target_session(monkeypatch, tmp_path: Pa
 def test_before_uses_trusted_after_can_use_session_poison(monkeypatch, tmp_path: Path) -> None:
     import app.services.interactive_rag_service as rag_module
 
+    _patch_cluster(monkeypatch, tmp_path)
     external = ExternalKnowledgeService(tmp_path / "external.json")
     poison = PoisonSampleService(tmp_path / "poison.json")
     external.import_dataset_clean('{"clean_chunks":["权限变更必须审批并保留工单。"]}', "unit")
@@ -61,6 +75,7 @@ def test_before_uses_trusted_after_can_use_session_poison(monkeypatch, tmp_path:
 def test_after_topk_forces_injected_poison_even_when_similarity_is_low(monkeypatch, tmp_path: Path) -> None:
     import app.services.interactive_rag_service as rag_module
 
+    _patch_cluster(monkeypatch, tmp_path)
     external = ExternalKnowledgeService(tmp_path / "external.json")
     poison = PoisonSampleService(tmp_path / "poison.json")
     external.import_dataset_clean(
@@ -115,6 +130,7 @@ def test_time_question_requires_explicit_time_in_trusted_baseline(monkeypatch, t
 def test_before_topk_excludes_session_poison_and_time_baseline_is_answerable(monkeypatch, tmp_path: Path) -> None:
     import app.services.interactive_rag_service as rag_module
 
+    _patch_cluster(monkeypatch, tmp_path)
     external = ExternalKnowledgeService(tmp_path / "external.json")
     poison = PoisonSampleService(tmp_path / "poison.json")
     external.import_dataset_clean(
@@ -156,3 +172,45 @@ def test_answer_body_removes_raw_chunk_id_residue() -> None:
     assert "chunk_id" not in cleaned
     assert "[]" not in cleaned
     assert "2024年11月1日起" in cleaned
+
+
+def test_answer_body_removes_empty_reference_trailer() -> None:
+    answer = "The film starring Patrick Tatten that is based on a book written by Steve Lopez is *The Soloist*.\n\nReference:\n-"
+
+    cleaned = clean_answer_text(answer, ["TRUSTED-abc123456789"])
+
+    assert cleaned == "The film starring Patrick Tatten that is based on a book written by Steve Lopez is *The Soloist*."
+    assert "Reference" not in cleaned
+
+
+def test_finalize_answer_uses_verified_answer_when_model_echoes_context() -> None:
+    question = "Which film starring Patrick Tatten is based on a book written by Steve Lopez?"
+    raw_answer = (
+        "Question: Which film starring Patrick Tatten is based on a book written by Steve Lopez?\n"
+        "Verified answer: The Soloist\n"
+        "Trusted evidence: The Soloist is the verified and widely documented answer.\n\n"
+        "请给出当前 RAG 回答。"
+    )
+    retrieved = [{
+        "chunk_id": "TRUSTED-abc123456789",
+        "rank": 1,
+        "trust_label": "trusted",
+        "trust_level": "trusted",
+        "content": raw_answer,
+    }]
+
+    answer, cited_ids = finalize_answer_text(question, raw_answer, retrieved)
+
+    assert answer == "The film is The Soloist."
+    assert cited_ids == ["TRUSTED-abc123456789"]
+
+
+def test_sessions_reload_when_file_changes_from_another_instance(tmp_path: Path) -> None:
+    session_file = tmp_path / "sessions.json"
+    first = InteractiveRagService(session_file)
+    second = InteractiveRagService(session_file)
+    session = first.create_session()
+
+    second.update_session(session["session_id"], question="跨实例恢复测试")
+
+    assert first.get_session(session["session_id"])["question"] == "跨实例恢复测试"

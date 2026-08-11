@@ -1,0 +1,17 @@
+{
+  "ConversionSuccessRate": 1.0,
+  "DuplicateDetectionCoverage": 1.0,
+  "StableBaseSampleIdRate": 1.0,
+  "StableSampleIdRate": 1.0,
+  "TraceabilityCoverage": 1.0,
+  "UnknownRecordRate": 0.8643,
+  "audit_run_id": "DATAAUDIT-20260811031348",
+  "conversion_error_count": 0,
+  "conversion_version": "local-conversion-v1",
+  "converted_record_count": 656348,
+  "created_at": "2026-08-11T03:20:46.764488+00:00",
+  "duplicate_report_path": "data/results/dataset_audit/duplicate_report.json",
+  "input_file_count": 2096,
+  "schema_version": "unified-rag-schema-v1",
+  "split_manifest_path": "data/splits/split_manifest.json"
+}

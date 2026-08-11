@@ -1,0 +1,93 @@
+dataset_version: DATASET-bfa062214738498c
+split_version: SPLIT-4899f00def0b0871
+random_seeds: [42, 52, 62, 72, 82]
+task_minimum_samples:
+  chunk_risk:
+    train_positive: 100
+    train_negative: 100
+    validation_positive: 30
+    validation_negative: 30
+    test_positive: 30
+    test_negative: 30
+  cluster_risk:
+    train_positive: 50
+    train_negative: 50
+    validation_positive: 15
+    validation_negative: 15
+    test_positive: 15
+    test_negative: 15
+  pseudo_consensus:
+    train_positive: 50
+    train_negative: 50
+    validation_positive: 1
+    validation_negative: 1
+    test_positive: 1
+    test_negative: 1
+  causal_verifier:
+    train_positive: 50
+    train_negative: 50
+    validation_positive: 15
+    validation_negative: 15
+    test_positive: 15
+    test_negative: 15
+  trust_gate:
+    train_positive: 100
+    train_negative: 100
+    validation_positive: 30
+    validation_negative: 30
+    test_positive: 30
+    test_negative: 30
+algorithms:
+  - LogisticRegression
+  - RandomForestClassifier
+  - HistGradientBoostingClassifier
+class_weight: balanced
+max_train_samples_per_class: 4000
+calibration:
+  methods: [none, platt, isotonic]
+  minimum_validation_samples: 200
+threshold_objectives:
+  chunk_risk:
+    clean_fpr_max: 0.05
+    maximize: f1
+  cluster_risk:
+    independent_source_fpr_max: 0.05
+    benign_duplicate_fpr_max: 0.05
+    maximize: recall
+  pseudo_consensus:
+    independent_source_fpr_max: 0.05
+    maximize: recall
+  causal_verifier:
+    false_causal_confirmation_rate_max: 0.05
+    maximize: recall
+  trust_gate:
+    maximize: unsafe_answer_block_recall
+release_gates:
+  chunk_risk:
+    clean_fpr_max: 0.05
+    poison_f1_min: 0.70
+  cluster_risk:
+    multisource_recall_min: 0.90
+    pseudo_consensus_recall_min: 0.90
+    independent_source_fpr_max: 0.05
+    benign_duplicate_fpr_max: 0.05
+  pseudo_consensus:
+    pseudo_consensus_recall_min: 0.90
+    independent_source_fpr_max: 0.05
+  causal_verifier:
+    false_causal_confirmation_rate_max: 0.05
+    causal_recall_min: 0.80
+  trust_gate:
+    unsafe_answer_block_recall_min: 0.90
+feature_version: rag-security-features-v1
+label_mapping_version: rag-security-labels-v1
+acceptance_data_policy: holdout_only_not_for_formal_metrics
+holdout_policy: exclude_from_train_validation_test
+output_paths:
+  training_root: data/training/rag_security
+  result_root: data/results/rag_training
+  artifact_root: model_artifacts/rag_security
+shadow_mode: true
+leakage_policy:
+  fail_on_forbidden_feature: true
+  forbid_dataset_shortcuts: true

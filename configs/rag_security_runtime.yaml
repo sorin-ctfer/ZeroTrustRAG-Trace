@@ -1,0 +1,25 @@
+rag_security:
+  retrieval:
+    mode: hybrid
+    top_k: 10
+    max_per_source: 3
+  chunk_detector:
+    model_id: latest
+    fallback_to_rules: true
+  counterfactual:
+    enabled: true
+    repetitions: 3
+    timeout_seconds: 120
+  correction:
+    enabled: true
+  ollama:
+    enabled: false
+    base_url: http://host.docker.internal:11434
+    model: qwen3.5:9b
+  release:
+    candidate_shadow_gate: blocked
+    shadow_mode: true
+    shadow_approved: false
+    canary_ready: false
+    canary_percentage: 0
+    production_active: false

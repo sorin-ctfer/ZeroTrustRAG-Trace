@@ -13,6 +13,7 @@
 | POST | `/api/knowledge/clear` | 清空运行时知识库 |
 | POST | `/api/knowledge/add-poison` | 添加本地模拟投毒样本 |
 | POST | `/api/rag/analyze` | Top-K、RAS/GIS/DualRisk、反事实和 TrustScore |
+| POST | `/api/rag-safe/chat` | 输出前安全闸门问答：内部检测、必要时隔离纠偏，只返回最终安全答案 |
 | GET | `/api/rag/cases` | 演示案例摘要 |
 | GET | `/api/rag/cases/{case_id}` | 案例详情 |
 | POST | `/api/agents/run-demo` | 六 Agent 和 Zero-Trust Claim Envelope |
@@ -79,6 +80,16 @@
 
 返回中的 `risk_category` 为 `normal`、`poison_suspect` 或 `benign_error`；
 `benign_error_evidence` 用于展示普通过时信息，不进入恶意投毒隔离集合。
+
+## 安全 RAG 问答
+
+`POST /api/rag-safe/chat`
+
+```json
+{"session_id": "SESSION-xxxx", "question": "生产系统权限变更是否需要主管审批？"}
+```
+
+该接口是面向阶段 1 的输出前安全闸门入口。后端会在同一请求中生成可信基线、内部混合检索草稿、执行投毒检测；如检测为高风险，会自动执行反事实、session 内隔离和可信重生成。响应只返回最终安全答案、引用 ID、脱敏后的检测元数据和安全闸门状态，不返回内部错误草稿或风险 Chunk 正文。
 
 ## Agent 与级联检测
 
